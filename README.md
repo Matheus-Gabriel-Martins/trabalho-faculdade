@@ -2,6 +2,10 @@
 
 Projeto acadêmico de uma plataforma para ajudar tutores a encontrar rações adequadas para seus gatos.
 
+**Site publicado:** [Help Cat no Render](https://helpcat-o8wu.onrender.com).
+
+A versão publicada reúne as páginas e a API no Render, com contas, sessões, favoritos e respostas salvos no PostgreSQL do Supabase. A versão anterior no GitHub Pages foi despublicada após a verificação da nova hospedagem.
+
 ## Telas disponíveis
 
 - apresentação pública do projeto;
@@ -25,7 +29,7 @@ Use `npm test` para testar a API e a persistência em um banco SQLite temporári
 
 ## Hospedagem gratuita com backend
 
-O arquivo `render.yaml` prepara um **Web Service gratuito no Render**, servindo interface e API no mesmo endereço. O banco fica em um projeto gratuito do **Supabase**, separado do disco temporário do Render. Não é necessário contratar um disco persistente.
+O arquivo `render.yaml` configura um **Web Service gratuito no Render**, servindo interface e API no mesmo endereço. O banco fica em um projeto gratuito do **Supabase**, separado do disco temporário do Render. Não é necessário contratar um disco persistente. As instruções abaixo permitem reproduzir essa configuração em outra publicação.
 
 1. Crie um projeto gratuito no Supabase na organização escolhida.
 2. Em **Connect**, copie a conexão **Session pooler**, compatível com IPv4, e configure a senha codificada para URL. O backend usa TLS com verificação do certificado e inclui a autoridade certificadora oficial do Supabase em `servidor/certificados/supabase-ca.crt` (origem: `https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt`, disponível em Database → Settings → SSL configuration).
