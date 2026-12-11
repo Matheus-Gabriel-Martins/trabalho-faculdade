@@ -20,7 +20,7 @@ function restaurarLinkDosResultados() {
 
   if (!consultaSalva) return;
 
-  const nomesPermitidos = new Set(["condicao", "fase", "tipo", "castrado", "sabor", "preco", "ordem", "favoritos"]);
+  const nomesPermitidos = new Set(["condicao", "fase", "castrado", "preco", "ordem", "favoritos"]);
   const consultaValidada = new URLSearchParams();
 
   new URLSearchParams(consultaSalva).forEach((valor, nome) => {
@@ -62,7 +62,7 @@ function preencherDetalhes(produto) {
     `${produto.avaliacao} de 5 estrelas`,
   );
   document.getElementById("peso-produto").textContent = produto.peso;
-  document.getElementById("preco-produto").textContent = moeda(produto.preco);
+  document.getElementById("preco-produto").textContent = `${moeda(apiHelpCat.precoPorQuilo(produto))}/kg`;
   document.getElementById("texto-composicao").textContent = produto.composicao;
 
   document.getElementById("beneficios-produto").innerHTML = produto.beneficios

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="Responda quatro perguntas e encontre opções de ração para o seu gato.">
+    <meta name="description" content="Responda três perguntas e encontre opções de ração para o seu gato.">
 
     <title>Questionário de ração | Help Cat</title>
 
@@ -137,46 +137,20 @@
           </fieldset>
 
           <fieldset class="etapa-questionario" data-etapa="2" hidden>
-            <legend>Quais são as preferências?</legend>
-            <div class="grade-campos">
-              <label class="campo-questionario" for="tipo-racao">
-                <span class="campo-questionario__titulo"><i aria-hidden="true">◉</i> Tipo de ração</span>
-                <select id="tipo-racao" name="tipo" required>
-                  <option value="">Selecione o tipo</option>
-                  <option value="seca">Ração seca</option>
-                  <option value="umida">Ração úmida</option>
-                  <option value="ambas">Seca e úmida</option>
-                </select>
-                <small>Você poderá mudar esse filtro nos resultados.</small>
-              </label>
-
-              <label class="campo-questionario" for="sabor-racao">
-                <span class="campo-questionario__titulo"><i aria-hidden="true">♨</i> Sabor preferido</span>
-                <select id="sabor-racao" name="sabor" required>
-                  <option value="">Selecione o sabor</option>
-                  <option value="todos">Sem preferência</option>
-                  <option value="frango">Frango</option>
-                  <option value="peixe">Peixe</option>
-                  <option value="carne">Carne</option>
-                </select>
-                <small>Escolha o sabor que ele aceita melhor.</small>
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset class="etapa-questionario" data-etapa="3" hidden>
             <legend>Para fechar, conte sobre a compra</legend>
             <div class="grade-campos">
               <label class="campo-questionario" for="faixa-preco">
-                <span class="campo-questionario__titulo"><i aria-hidden="true">R$</i> Faixa de preço</span>
+                <span class="campo-questionario__titulo"><i aria-hidden="true">R$</i> Preço médio por quilo</span>
                 <select id="faixa-preco" name="preco" required>
                   <option value="">Selecione uma faixa</option>
-                  <option value="economica">Até R$ 40</option>
-                  <option value="intermediaria">De R$ 40 a R$ 70</option>
-                  <option value="premium">Acima de R$ 70</option>
+                  <option value="ate-15">Até R$ 15,00/kg ($)</option>
+                  <option value="ate-30">Até R$ 30,00/kg ($$)</option>
+                  <option value="ate-40">Até R$ 40,00/kg ($$$)</option>
+                  <option value="ate-50">Até R$ 50,00/kg ($$$$)</option>
+                  <option value="acima-60">Acima de R$ 60,00/kg ($$$$$)</option>
                   <option value="todos">Quero comparar todas</option>
                 </select>
-                <small>Os valores apresentados no protótipo são demonstrativos.</small>
+                <small>Compare pelo preço médio por quilo da ração seca. Os valores do protótipo são demonstrativos.</small>
               </label>
 
               <label class="campo-questionario" for="regiao-compra">
@@ -201,12 +175,11 @@
           </p>
 
           <div class="andamento-questionario">
-            <p id="texto-andamento" role="status" aria-live="polite" aria-atomic="true">Pergunta 1 de 4</p>
+            <p id="texto-andamento" role="status" aria-live="polite" aria-atomic="true">Pergunta 1 de 3</p>
             <ol id="indicadores-etapas" aria-label="Progresso do questionário">
               <li aria-current="step"><span class="apenas-leitor-tela">Etapa 1</span></li>
               <li><span class="apenas-leitor-tela">Etapa 2</span></li>
               <li><span class="apenas-leitor-tela">Etapa 3</span></li>
-              <li><span class="apenas-leitor-tela">Etapa 4</span></li>
             </ol>
           </div>
 

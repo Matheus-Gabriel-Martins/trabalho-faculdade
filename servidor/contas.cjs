@@ -29,9 +29,10 @@ function tokenDaRequisicao(requisicao) {
 }
 
 function configurarCookie(resposta, token, duracao) {
+  const seguro = process.env.PUBLIC_URL?.startsWith("https://") ? "; Secure" : "";
   resposta.setHeader(
     "Set-Cookie",
-    `${NOME_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${duracao}`,
+    `${NOME_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${duracao}${seguro}`,
   );
 }
 
@@ -87,39 +88,39 @@ function criarContas(banco) {
       const sal = randomBytes(16);
       const hash = await calcularHash(senha, sal);
       try {
-        const { id } = inserirUsuario.get(nome, email, hash, sal);
+        const { id } = await inserirUsuario.get(nome, email, hash, sal);
         return { id, nome, email };
       } catch (erro) {
-        if (erro.errcode === 2067) throw erroHttp(409, "Já existe uma conta com esse e-mail. Entre para continuar.");
+        if (erro.errcode === 2067 || erro.code === "23505") throw erroHttp(409, "Já existe uma conta com esse e-mail. Entre para continuar.");
         throw erro;
       }
     }
 
-    const usuario = buscarEmail.get(email);
+    const usuario = await buscarEmail.get(email);
     const hash = await calcularHash(senha, usuario?.senha_sal ?? SAL_PROVISORIO);
     const senhaCorreta = timingSafeEqual(hash, usuario?.senha_hash ?? HASH_PROVISORIO);
     if (!usuario || !senhaCorreta) throw erroHttp(401, "E-mail ou senha incorretos.");
     return { id: usuario.id, nome: usuario.nome, email: usuario.email };
   }
 
-  function encerrarSessao(requisicao, resposta) {
+  async function encerrarSessao(requisicao, resposta) {
     const token = tokenDaRequisicao(requisicao);
-    if (FORMATO_TOKEN.test(token ?? "")) apagarSessao.run(hashToken(token));
+    if (FORMATO_TOKEN.test(token ?? "")) await apagarSessao.run(hashToken(token));
     configurarCookie(resposta, "", 0);
   }
 
-  function iniciarSessao(requisicao, resposta, usuario) {
+  async function iniciarSessao(requisicao, resposta, usuario) {
     const agora = Date.now();
     const token = randomBytes(32).toString("hex");
-    encerrarSessao(requisicao, resposta);
-    limparSessoes.run(agora);
-    inserirSessao.run(hashToken(token), usuario.id, agora + DURACAO_SESSAO * 1000);
+    await encerrarSessao(requisicao, resposta);
+    await limparSessoes.run(agora);
+    await inserirSessao.run(hashToken(token), usuario.id, agora + DURACAO_SESSAO * 1000);
     configurarCookie(resposta, token, DURACAO_SESSAO);
   }
 
-  function usuarioDaSessao(requisicao) {
+  async function usuarioDaSessao(requisicao) {
     const token = tokenDaRequisicao(requisicao);
-    return FORMATO_TOKEN.test(token ?? "") ? buscarSessao.get(hashToken(token), Date.now()) ?? null : null;
+    return FORMATO_TOKEN.test(token ?? "") ? (await buscarSessao.get(hashToken(token), Date.now())) ?? null : null;
   }
 
   return { autenticar, iniciarSessao, encerrarSessao, usuarioDaSessao };

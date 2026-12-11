@@ -9,5 +9,8 @@
     "start": "node servidor.cjs",
     "build:pages": "node scripts/preparar-pages.cjs",
     "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
   }
 }

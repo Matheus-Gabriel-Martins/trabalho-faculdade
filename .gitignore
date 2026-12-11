@@ -6,3 +6,7 @@ desktop.ini
 *.log
 /dados/
 /.pages/
+node_modules/
+.env
+.env.*
+!.env.example

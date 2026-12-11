@@ -24,9 +24,7 @@ const apenasFavoritos = new URLSearchParams(window.location.search).get("favorit
 const VALORES_PERMITIDOS = {
   condicao: new Set(["urinaria", "peso", "sensibilidade", "renal", "nenhuma"]),
   fase: new Set(["filhote", "adulto", "idoso"]),
-  tipo: new Set(["seca", "umida"]),
-  sabor: new Set(["todos", "frango", "peixe", "carne"]),
-  preco: new Set(["todos", "economica", "intermediaria", "premium"]),
+  preco: new Set(["todos", "ate-15", "ate-30", "ate-40", "ate-50", "acima-60"]),
   ordem: new Set(["relevancia", "menor-preco", "maior-avaliacao"]),
 };
 
@@ -88,8 +86,8 @@ function criarCartaoProduto(produto) {
         <span>(${escapar(produto.quantidadeAvaliacoes)})</span>
       </div>
       <p class="cartao-produto__preco">
-        ${moeda(produto.preco)}
-        <small>${escapar(produto.peso)} · valor demonstrativo</small>
+        ${moeda(apiHelpCat.precoPorQuilo(produto))}/kg
+        <small>Preço médio por quilo · valor demonstrativo</small>
       </p>
       <a class="cartao-produto__link" href="detalhes-racao.html?produto=${encodeURIComponent(produto.id)}">
         Ver mais detalhes <span aria-hidden="true">→</span>
@@ -108,9 +106,7 @@ function filtrosAtuais() {
   return {
     condicoes: valoresMarcados("condicao"),
     fases: valoresMarcados("fase"),
-    tipos: valoresMarcados("tipo"),
     castrado: Boolean(formularioFiltros.querySelector('input[name="castrado"]:checked')),
-    sabor: formularioFiltros.elements.sabor.value,
     preco: formularioFiltros.elements.preco.value,
   };
 }
@@ -120,19 +116,22 @@ function produtoCombina(produto, filtros) {
     filtros.condicoes.length === 0 || filtros.condicoes.some((item) => produto.condicoes.includes(item));
   const combinaFase =
     filtros.fases.length === 0 || filtros.fases.some((item) => produto.fases.includes(item));
-  const combinaTipo = filtros.tipos.length === 0 || filtros.tipos.includes(produto.tipo);
+  const combinaTipo = produto.tipo === "seca";
   const combinaCastracao = !filtros.castrado || produto.indicadaCastrados;
-  const combinaSabor = filtros.sabor === "todos" || produto.sabor === filtros.sabor;
-  const combinaPreco = filtros.preco === "todos" || produto.faixaPreco === filtros.preco;
+  const precoPorQuilo = apiHelpCat.precoPorQuilo(produto);
+  const limitesPreco = { "ate-15": 15, "ate-30": 30, "ate-40": 40, "ate-50": 50 };
+  const combinaPreco = filtros.preco === "todos" || (filtros.preco === "acima-60"
+    ? precoPorQuilo > 60
+    : precoPorQuilo <= limitesPreco[filtros.preco]);
 
-  return combinaCondicao && combinaFase && combinaTipo && combinaCastracao && combinaSabor && combinaPreco;
+  return combinaCondicao && combinaFase && combinaTipo && combinaCastracao && combinaPreco;
 }
 
 function ordenarProdutos(produtos) {
   const produtosOrdenados = [...produtos];
 
   if (ordenacaoResultados.value === "menor-preco") {
-    produtosOrdenados.sort((produtoA, produtoB) => produtoA.preco - produtoB.preco);
+    produtosOrdenados.sort((produtoA, produtoB) => apiHelpCat.precoPorQuilo(produtoA) - apiHelpCat.precoPorQuilo(produtoB));
   }
 
   if (ordenacaoResultados.value === "maior-avaliacao") {
@@ -147,9 +146,7 @@ function atualizarEndereco(filtros) {
 
   if (filtros.condicoes.length) parametros.set("condicao", filtros.condicoes.join(","));
   if (filtros.fases.length) parametros.set("fase", filtros.fases.join(","));
-  if (filtros.tipos.length) parametros.set("tipo", filtros.tipos.join(","));
   if (filtros.castrado) parametros.set("castrado", "sim");
-  if (filtros.sabor !== "todos") parametros.set("sabor", filtros.sabor);
   if (filtros.preco !== "todos") parametros.set("preco", filtros.preco);
   if (ordenacaoResultados.value !== "relevancia") parametros.set("ordem", ordenacaoResultados.value);
   if (apenasFavoritos) parametros.set("favoritos", "1");
@@ -197,7 +194,7 @@ function preencherPelosParametros() {
   const parametros = new URLSearchParams(window.location.search);
   let aplicouAlgumParametro = false;
 
-  ["condicao", "fase", "tipo"].forEach((nome) => {
+  ["condicao", "fase"].forEach((nome) => {
     parametros
       .get(nome)
       ?.split(",")
@@ -211,7 +208,7 @@ function preencherPelosParametros() {
     aplicouAlgumParametro = marcarValor("castrado", "sim") || aplicouAlgumParametro;
   }
 
-  ["sabor", "preco"].forEach((nome) => {
+  ["preco"].forEach((nome) => {
     const valor = parametros.get(nome);
     if (valor && VALORES_PERMITIDOS[nome].has(valor)) {
       formularioFiltros.elements[nome].value = valor;
@@ -241,8 +238,6 @@ function preencherPeloQuestionario(perfil) {
   if (VALORES_PERMITIDOS.condicao.has(perfil.condicao)) marcarValor("condicao", perfil.condicao);
   if (VALORES_PERMITIDOS.fase.has(perfil.idade)) marcarValor("fase", perfil.idade);
   if (perfil.castracao === "castrado") marcarValor("castrado", "sim");
-  if (VALORES_PERMITIDOS.tipo.has(perfil.tipo)) marcarValor("tipo", perfil.tipo);
-  if (VALORES_PERMITIDOS.sabor.has(perfil.sabor)) formularioFiltros.elements.sabor.value = perfil.sabor;
   if (VALORES_PERMITIDOS.preco.has(perfil.preco)) formularioFiltros.elements.preco.value = perfil.preco;
 }
 

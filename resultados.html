@@ -107,29 +107,15 @@
               <label><input type="checkbox" name="castrado" value="sim"> Castrado</label>
             </fieldset>
 
-            <fieldset>
-              <legend>Tipo de ração</legend>
-              <label><input type="checkbox" name="tipo" value="seca"> Ração seca</label>
-              <label><input type="checkbox" name="tipo" value="umida"> Ração úmida</label>
-            </fieldset>
-
-            <label class="filtro-selecao" for="filtro-sabor">
-              <span>Sabor</span>
-              <select id="filtro-sabor" name="sabor">
-                <option value="todos">Todos os sabores</option>
-                <option value="frango">Frango</option>
-                <option value="peixe">Peixe</option>
-                <option value="carne">Carne</option>
-              </select>
-            </label>
-
             <label class="filtro-selecao" for="filtro-preco">
-              <span>Faixa de preço</span>
+              <span>Preço médio por quilo</span>
               <select id="filtro-preco" name="preco">
                 <option value="todos">Todos os preços</option>
-                <option value="economica">Até R$ 40</option>
-                <option value="intermediaria">De R$ 40 a R$ 70</option>
-                <option value="premium">Acima de R$ 70</option>
+                <option value="ate-15">Até R$ 15,00/kg ($)</option>
+                <option value="ate-30">Até R$ 30,00/kg ($$)</option>
+                <option value="ate-40">Até R$ 40,00/kg ($$$)</option>
+                <option value="ate-50">Até R$ 50,00/kg ($$$$)</option>
+                <option value="acima-60">Acima de R$ 60,00/kg ($$$$$)</option>
               </select>
             </label>
 
@@ -140,7 +126,7 @@
         <section class="lista-resultados" aria-labelledby="titulo-lista-resultados">
           <div class="lista-resultados__cabecalho">
             <div>
-              <h2 id="titulo-lista-resultados" tabindex="-1">Rações recomendadas para o seu gato</h2>
+              <h2 id="titulo-lista-resultados" tabindex="-1">Rações secas recomendadas para o seu gato</h2>
               <a id="link-catalogo-completo" href="resultados.html" hidden>Voltar ao catálogo</a>
               <a id="link-favoritos" href="resultados.html?favoritos=1" hidden>Minhas rações favoritas</a>
               <p id="contagem-resultados" role="status" aria-live="polite">Carregando rações…</p>
@@ -151,7 +137,7 @@
               <span>Ordenar por:</span>
               <select id="ordenacao-resultados">
                 <option value="relevancia">Relevância</option>
-                <option value="menor-preco">Menor preço</option>
+                <option value="menor-preco">Menor preço por quilo</option>
                 <option value="maior-avaliacao">Melhor avaliação</option>
               </select>
             </label>

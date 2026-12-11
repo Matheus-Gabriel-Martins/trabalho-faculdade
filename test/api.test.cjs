@@ -9,9 +9,13 @@ const { join } = require("node:path");
 const { test } = require("node:test");
 const { DatabaseSync } = require("node:sqlite");
 
-async function iniciarServidor(caminhoBanco) {
+async function iniciarServidor(caminhoBanco, ambiente = {}) {
   const processo = spawn(process.execPath, [join(__dirname, "..", "servidor.cjs")], {
-    env: { ...process.env, PORT: "0", HELPCAT_BANCO: caminhoBanco },
+    env: {
+      ...process.env, NODE_ENV: "test", PUBLIC_URL: "", RENDER_EXTERNAL_URL: "", HOST: "127.0.0.1",
+      DATABASE_URL: process.env.HELPCAT_TEST_DATABASE_URL || "", PORT: "0", HELPCAT_BANCO: caminhoBanco,
+      ...ambiente,
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let saida = "";
@@ -29,11 +33,33 @@ async function iniciarServidor(caminhoBanco) {
   });
 
   return {
-    async pedir(caminho, { metodo = "GET", dados, cookie, origem = endereco } = {}) {
+    async pedir(caminho, { metodo = "GET", dados, cookie, origem = endereco, host } = {}) {
+      if (host) {
+        return new Promise((resolve, reject) => {
+          const pedido = require("node:http").request(endereco + caminho, {
+            method: metodo,
+            headers: {
+              Host: host,
+              ...(cookie && { Cookie: cookie }),
+              ...(dados && { "Content-Type": "application/json", Origin: origem }),
+            },
+          }, (resposta) => {
+            const partes = [];
+            resposta.on("data", (parte) => partes.push(parte));
+            resposta.on("end", () => resolve(new Response(Buffer.concat(partes), {
+              status: resposta.statusCode,
+              headers: Object.fromEntries(Object.entries(resposta.headers).map(([nome, valor]) => [nome, Array.isArray(valor) ? valor.join(", ") : valor])),
+            })));
+          });
+          pedido.on("error", reject);
+          pedido.end(dados && JSON.stringify(dados));
+        });
+      }
       return fetch(endereco + caminho, {
         method: metodo,
         redirect: "manual",
         headers: {
+          ...(host && { Host: host }),
           ...(cookie && { Cookie: cookie }),
           ...(dados && { "Content-Type": "application/json", Origin: origem }),
         },
@@ -74,7 +100,8 @@ test("contas, catálogo, favoritos e perfil persistem e ficam separados por usu�
     assert.deepEqual(await detalhes.json(), racoes[0]);
     assert.equal((await servidor.pedir("/api/racoes/desconhecida")).status, 404);
 
-    const conta = { nome: "Ana", email: "ANA@example.com", senha: "Senha-do-teste-01" };
+    const sufixo = require("node:crypto").randomUUID();
+    const conta = { nome: "Ana", email: `ANA-${sufixo}@example.com`, senha: "Senha-do-teste-01" };
     const cadastro = await servidor.pedir("/api/cadastro", { metodo: "POST", dados: conta });
     assert.equal(cadastro.status, 201);
     assert.deepEqual(Object.keys((await cadastro.json()).usuario), ["id", "nome", "email"]);
@@ -84,7 +111,7 @@ test("contas, catálogo, favoritos e perfil persistem e ficam separados por usu�
 
     const perfil = {
       idade: "adulto", peso: "3-a-5", castracao: "castrado", condicao: "nenhuma",
-      tipo: "ambas", sabor: "todos", preco: "todos", regiao: "centro",
+      preco: "ate-30", regiao: "centro",
     };
     assert.equal((await servidor.pedir("/api/perfil-gato", {
       metodo: "PUT", cookie, dados: { ...perfil, idade: "inválida" },
@@ -100,14 +127,24 @@ test("contas, catálogo, favoritos e perfil persistem e ficam separados por usu�
 
     await servidor.parar();
     servidor = await iniciarServidor(caminhoBanco);
-    const banco = new DatabaseSync(caminhoBanco, { readOnly: true });
+    const banco = process.env.HELPCAT_TEST_DATABASE_URL
+      ? new (require("pg").Client)({ connectionString: process.env.HELPCAT_TEST_DATABASE_URL })
+      : new DatabaseSync(caminhoBanco, { readOnly: true });
     try {
-      const { senha_hash, senha_sal } = banco.prepare("SELECT senha_hash, senha_sal FROM usuarios").get();
+      let credenciais;
+      if (process.env.HELPCAT_TEST_DATABASE_URL) {
+        await banco.connect();
+        credenciais = (await banco.query("SELECT senha_hash, senha_sal FROM helpcat.usuarios WHERE email = $1", [conta.email.toLowerCase()])).rows[0];
+      } else {
+        credenciais = banco.prepare("SELECT senha_hash, senha_sal FROM usuarios").get();
+      }
+      const { senha_hash, senha_sal } = credenciais;
       assert.notEqual(Buffer.from(senha_hash).toString(), conta.senha);
       assert.equal(senha_hash.length, 64);
       assert.equal(senha_sal.length, 16);
     } finally {
-      banco.close();
+      if (process.env.HELPCAT_TEST_DATABASE_URL) await banco.end();
+      else banco.close();
     }
 
     assert.deepEqual(await (await servidor.pedir("/api/favoritos", { cookie })).json(), [idRacao]);
@@ -123,7 +160,7 @@ test("contas, catálogo, favoritos e perfil persistem e ficam separados por usu�
     assert.notEqual(novoCookie, cookie);
 
     const outroCadastro = await servidor.pedir("/api/cadastro", {
-      metodo: "POST", dados: { ...conta, nome: "José", email: "jose@example.com" },
+      metodo: "POST", dados: { ...conta, nome: "José", email: `jose-${sufixo}@example.com` },
     });
     assert.equal(outroCadastro.status, 201);
     const outroCookie = cookieDaResposta(outroCadastro);
@@ -139,5 +176,31 @@ test("contas, catálogo, favoritos e perfil persistem e ficam separados por usu�
     await servidor?.parar();
     for (const arquivo of readdirSync(pastaTemporaria)) unlinkSync(join(pastaTemporaria, arquivo));
     rmdirSync(pastaTemporaria);
+  }
+});
+
+test("origem HTTPS pública aceita cadastro e protege cookies atrás do proxy", async () => {
+  const origem = "https://helpcat.exemplo.com";
+  const servidor = await iniciarServidor(":memory:", { PUBLIC_URL: origem });
+  try {
+    assert.equal((await servidor.pedir("/", { host: "helpcat.exemplo.com" })).status, 200);
+    assert.equal((await servidor.pedir("/", { host: "desconhecido.exemplo.com" })).status, 400);
+    const dados = { nome: "Teste HTTPS", email: `https-${require("node:crypto").randomUUID()}@example.com`, senha: "Senha-do-teste-02" };
+    assert.equal((await servidor.pedir("/api/cadastro", {
+      metodo: "POST", host: "helpcat.exemplo.com", origem: "https://outro.exemplo.com", dados,
+    })).status, 403);
+    const cadastro = await servidor.pedir("/api/cadastro", {
+      metodo: "POST", host: "helpcat.exemplo.com", origem, dados,
+    });
+    assert.equal(cadastro.status, 201);
+    assert.match(cadastro.headers.get("set-cookie"), /; Secure/);
+    const cookie = cookieDaResposta(cadastro);
+    assert.equal((await servidor.pedir("/home.html", { cookie, host: "helpcat.exemplo.com" })).status, 200);
+    assert.equal((await servidor.pedir("/api/sair", {
+      metodo: "POST", cookie, host: "helpcat.exemplo.com", origem, dados: {},
+    })).status, 200);
+    assert.equal((await servidor.pedir("/api/favoritos", { cookie, host: "helpcat.exemplo.com" })).status, 401);
+  } finally {
+    await servidor.parar();
   }
 });
