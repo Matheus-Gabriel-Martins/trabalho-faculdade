@@ -28,7 +28,7 @@ Use `npm test` para testar a API e a persistência em um banco SQLite temporári
 O arquivo `render.yaml` prepara um **Web Service gratuito no Render**, servindo interface e API no mesmo endereço. O banco fica em um projeto gratuito do **Supabase**, separado do disco temporário do Render. Não é necessário contratar um disco persistente.
 
 1. Crie um projeto gratuito no Supabase na organização escolhida.
-2. Em **Connect**, copie a conexão **Session pooler**, compatível com IPv4, e configure a senha codificada para URL. Use TLS com verificação do certificado (`sslmode=verify-full`).
+2. Em **Connect**, copie a conexão **Session pooler**, compatível com IPv4, e configure a senha codificada para URL. O backend usa TLS com verificação do certificado e inclui a autoridade certificadora oficial do Supabase em `servidor/certificados/supabase-ca.crt` (origem: `https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt`, disponível em Database → Settings → SSL configuration).
 3. No Render, crie um **Blueprint** a partir deste repositório e confira que o plano é **Free**.
 4. Configure `DATABASE_URL` como variável secreta no Render. Nunca coloque essa conexão no GitHub nem no código do navegador.
 5. Publique o serviço. O Render fornece `PORT` e `RENDER_EXTERNAL_URL` automaticamente. O backend cria as tabelas no schema privado `helpcat` e importa o catálogo inicial, sem apagar dados existentes.

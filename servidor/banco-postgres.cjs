@@ -14,8 +14,15 @@ function prepararConsulta(sql) {
 }
 
 async function abrirBancoPostgres(connectionString) {
+  const conexao = new URL(connectionString);
+  if (/\.(?:pooler\.supabase\.com|supabase\.co)$/.test(conexao.hostname)) {
+    conexao.searchParams.set("sslmode", "verify-full");
+    if (!conexao.searchParams.has("sslrootcert")) {
+      conexao.searchParams.set("sslrootcert", join(__dirname, "certificados", "supabase-ca.crt"));
+    }
+  }
   const pool = new Pool({
-    connectionString,
+    connectionString: conexao.toString(),
     max: 5,
     connectionTimeoutMillis: 10000,
     idleTimeoutMillis: 30000,
