@@ -1,6 +1,6 @@
 "use strict";
 
-// Dados transcritos da lista da pesquisa; filtros de fase inferidos estão identificados.
+// Dados da pesquisa; a distribuição fictícia dos filtros é aplicada ao final.
 module.exports = [
   {
     "id": "farmina-nd-prime",
@@ -1250,3 +1250,5 @@ module.exports = [
     ]
   }
 ];
+
+module.exports = require("./filtros-demonstrativos.cjs")(module.exports);

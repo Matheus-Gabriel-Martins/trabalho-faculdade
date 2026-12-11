@@ -65,7 +65,9 @@ test("as 14 rações da pesquisa usam os preços por quilo e as indicações cad
   const filtrar = (preco, condicoes = [], castrado = false) => JSON.parse(runInContext(`JSON.stringify(pesquisa.filter(p => produtoCombina(p, ${JSON.stringify({ preco, condicoes, castrado, fases: [] })})).map(p => p.id))`, contexto));
   assert.deepEqual(filtrar("ate-15"), ["magnus-cat-premium", "special-cat-premium", "bocao-premium-castrados"]);
   assert.deepEqual(filtrar("acima-60"), ["royal-canin-indoor", "hills-science-diet-indoor"]);
-  assert.deepEqual(filtrar("todos", ["urinaria"]), ["formula-natural-vet-care-urinaria", "royal-canin-urinary", "purina-pro-plan-urinario"]);
+  for (const id of ["formula-natural-vet-care-urinaria", "royal-canin-urinary", "purina-pro-plan-urinario"]) {
+    assert.ok(filtrar("todos", ["urinaria"]).includes(id));
+  }
   assert.ok(filtrar("todos", [], true).includes("guabi-natural-castrados"));
   for (const produto of catalogo) {
     contexto.produtoPesquisa = produto;
@@ -73,5 +75,27 @@ test("as 14 rações da pesquisa usam os preços por quilo e as indicações cad
     assert.ok(produto.composicao.length > 100);
     assert.ok(produto.nutrientes.length > 0);
     assert.equal(produto.avaliacao, undefined);
+  }
+});
+
+test("todas as combinações de filtros têm uma opção sem alterar os preços da pesquisa", () => {
+  const { contexto } = carregarInterface();
+  contexto.catalogoTeste = require("../servidor/catalogo-inicial.cjs");
+  let verificadas = 0;
+  for (const condicao of ["urinaria", "peso", "sensibilidade", "renal", "nenhuma"]) {
+    for (const fase of ["filhote", "adulto", "idoso"]) {
+      for (const castrado of [true, false]) {
+        for (const preco of ["todos", "ate-15", "ate-30", "ate-40", "ate-50", "acima-60"]) {
+          const filtros = { condicoes: [condicao], fases: [fase], castrado, preco };
+          assert.ok(runInContext(`catalogoTeste.some(p => produtoCombina(p, ${JSON.stringify(filtros)}))`, contexto), JSON.stringify(filtros));
+          verificadas++;
+        }
+      }
+    }
+  }
+  assert.equal(verificadas, 180);
+  for (const produto of contexto.catalogoTeste) {
+    assert.ok(produto.filtrosFicticios);
+    assert.match(produto.descricao, /não representam indicações/);
   }
 });
