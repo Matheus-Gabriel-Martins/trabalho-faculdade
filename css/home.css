@@ -334,9 +334,10 @@ body {
 .secao-destaque {
   position: relative;
   display: grid;
-  grid-template-columns: 46% 54%;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  gap: 32px;
   min-height: 430px;
-  padding: 50px 18px 128px;
+  padding: 50px 18px 32px;
 }
 
 .texto-destaque {
@@ -401,25 +402,25 @@ body {
 .visual-destaque {
   position: relative;
   min-width: 0;
+  overflow: clip;
 }
 
 .visual-destaque img {
-  position: absolute;
+  position: relative;
+  display: block;
   z-index: 2;
-  bottom: -300px;
-  left: 48%;
-  width: min(48vw, 610px);
-  max-width: none;
+  width: 100%;
+  height: auto;
   pointer-events: none;
-  transform: translateX(-50%);
-  -webkit-mask-image: radial-gradient(ellipse 84% 75% at 34% 74%, #000 68%, transparent 96%);
-  mask-image: radial-gradient(ellipse 84% 75% at 34% 74%, #000 68%, transparent 96%);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 62%, transparent 100%);
 }
 
 .visual-destaque > p {
   position: absolute;
   z-index: 4;
-  top: 94px;
+  top: 0;
   right: -2px;
   margin: 0;
   font-family: "Caveat", cursive;
@@ -464,7 +465,7 @@ body {
 .secao-categorias {
   position: relative;
   z-index: 6;
-  margin-top: -88px;
+  margin-top: 0;
   scroll-margin-top: 110px;
 }
 
@@ -492,7 +493,7 @@ body {
   overflow: hidden;
   border: 1px solid rgb(222 210 195 / 80%);
   border-radius: 18px;
-  background: rgb(255 247 235 / 94%);
+  background: var(--superficie);
   color: var(--texto);
   text-align: left;
   text-decoration: none;
@@ -722,7 +723,8 @@ body {
 
   .secao-destaque {
     grid-template-columns: 1fr;
-    min-height: 650px;
+    gap: 0;
+    min-height: 0;
     padding: 42px 4px 0;
   }
 
@@ -737,13 +739,22 @@ body {
   }
 
   .visual-destaque {
-    min-height: 300px;
+    width: min(100%, 540px);
+    min-height: 0;
+    margin: 16px auto 0;
   }
 
   .visual-destaque img {
-    bottom: -244px;
-    left: 50%;
-    width: min(90vw, 540px);
+    position: relative;
+    top: auto;
+    left: auto;
+    display: block;
+    width: 100%;
+    transform: none;
+  }
+
+  .secao-categorias {
+    margin-top: 0;
   }
 
   .grade-categorias {
@@ -770,7 +781,7 @@ body {
 
   .secao-destaque {
     grid-template-columns: 1fr;
-    min-height: 650px;
+    min-height: 0;
     padding: 42px 4px 0;
   }
 
@@ -787,18 +798,8 @@ body {
     max-width: 42ch;
   }
 
-  .visual-destaque {
-    min-height: 300px;
-  }
-
-  .visual-destaque img {
-    bottom: -244px;
-    left: 50%;
-    width: min(128vw, 540px);
-  }
-
   .secao-categorias {
-    margin-top: -28px;
+    margin-top: 0;
   }
 
   .faixa-cuidados {
@@ -846,7 +847,6 @@ body {
   }
 
   .secao-destaque {
-    min-height: 620px;
     padding-top: 34px;
   }
 
@@ -861,10 +861,6 @@ body {
   .descricao-destaque {
     margin-top: 16px;
     font-size: 0.96rem;
-  }
-
-  .visual-destaque img {
-    bottom: -222px;
   }
 
   .secao-categorias {

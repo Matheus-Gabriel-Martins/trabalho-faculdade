@@ -39,6 +39,6 @@ for (const pagina of paginas) {
 
 copiarArquivos(join(raiz, "css"), /\.css$/);
 copiarArquivos(join(raiz, "js"), /\.js$/);
-copiarArquivos(join(raiz, "assets"), /\.(png|svg)$/);
+copiarArquivos(join(raiz, "assets"), /\.(png|jpg|svg)$/);
 writeFileSync(join(destino, "catalogo.json"), JSON.stringify(catalogo));
 console.log(`Versão estática pronta com ${catalogo.length} rações.`);

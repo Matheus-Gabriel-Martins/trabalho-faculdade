@@ -31,8 +31,9 @@ async function iniciar() {
     ".js": "text/javascript; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
+    ".jpg": "image/jpeg",
   };
-  const arquivosPublicos = /^\/(?:index\.html|home\.html|login\.html|questionario\.html|resultados\.html|detalhes-racao\.html|css\/[\w-]+\.css|js\/[\w-]+\.js|assets\/(?:imagens\/)?[\w-]+\.(?:png|svg))$/;
+  const arquivosPublicos = /^\/(?:index\.html|home\.html|login\.html|questionario\.html|resultados\.html|detalhes-racao\.html|css\/[\w-]+\.css|js\/[\w-]+\.js|assets\/(?:imagens\/)?[\w-]+\.(?:png|jpg|svg))$/;
   const opcoesPerfil = {
     idade: ["filhote", "adulto", "idoso"],
     peso: ["ate-3", "3-a-5", "5-a-7", "acima-7"],
