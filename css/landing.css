@@ -28,7 +28,6 @@
 .hero__conteudo {
   display: grid;
   grid-template-columns: minmax(0, 0.88fr) minmax(440px, 1.12fr);
-  gap: 32px;
   align-items: center;
   width: min(100% - 40px, 1320px);
   min-height: 510px;
@@ -86,24 +85,22 @@
 .hero__arte {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  padding: 24px 0;
-  overflow: clip;
+  align-self: stretch;
+  min-height: 510px;
 }
 
 .hero__arte img {
-  position: relative;
-  display: block;
+  position: absolute;
   z-index: 2;
-  width: min(100%, 640px);
-  height: auto;
+  right: 8%;
+  bottom: -5px;
+  width: min(73%, 570px);
+  max-height: 465px;
   object-fit: contain;
-  mix-blend-mode: multiply;
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 62%, transparent 100%);
+  object-position: bottom;
+  filter: drop-shadow(0 15px 10px rgb(50 27 9 / 13%));
+  -webkit-mask-image: radial-gradient(ellipse 64% 72% at 52% 55%, #000 62%, transparent 86%);
+  mask-image: radial-gradient(ellipse 64% 72% at 52% 55%, #000 62%, transparent 86%);
 }
 
 .forma-laranja {
@@ -570,12 +567,11 @@
 @media (max-width: 720px) {
   .secao-hero,
   .hero__conteudo {
-    min-height: 0;
+    min-height: 720px;
   }
 
   .hero__conteudo {
     grid-template-columns: 1fr;
-    gap: 0;
     align-content: start;
     width: min(100% - 32px, 600px);
   }
@@ -585,12 +581,14 @@
   }
 
   .hero__arte {
-    padding: 0 0 24px;
-    margin-top: 12px;
+    min-height: 350px;
+    margin-top: 24px;
   }
 
   .hero__arte img {
-    width: min(100%, 540px);
+    right: 50%;
+    width: min(82%, 440px);
+    transform: translateX(50%);
   }
 
   .forma-laranja {

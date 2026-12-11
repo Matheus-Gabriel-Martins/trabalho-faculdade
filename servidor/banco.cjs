@@ -13,7 +13,7 @@ function abrirBanco(caminho) {
   banco.exec(readFileSync(join(__dirname, "esquema.sql"), "utf8"));
 
   const inserirRacao = banco.prepare(
-    "INSERT INTO racoes (id, posicao, dados) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING",
+    "INSERT INTO racoes (id, posicao, dados) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET posicao = excluded.posicao, dados = excluded.dados",
   );
   banco.exec("BEGIN");
   try {

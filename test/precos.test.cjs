@@ -55,3 +55,23 @@ test("filtros respeitam os limites por quilo, exibem somente secas e mantêm o i
   assert.equal(combina(55, "acima-60"), false);
   assert.equal(combina(12, "todos", "umida"), false);
 });
+
+test("as 14 rações da pesquisa usam os preços por quilo e as indicações cadastradas", () => {
+  const { contexto } = carregarInterface();
+  const catalogo = require("../servidor/catalogo-inicial.cjs");
+  assert.equal(catalogo.length, 14);
+  assert.equal(new Set(catalogo.map(p => p.id)).size, 14);
+  contexto.pesquisa = catalogo;
+  const filtrar = (preco, condicoes = [], castrado = false) => JSON.parse(runInContext(`JSON.stringify(pesquisa.filter(p => produtoCombina(p, ${JSON.stringify({ preco, condicoes, castrado, fases: [] })})).map(p => p.id))`, contexto));
+  assert.deepEqual(filtrar("ate-15"), ["magnus-cat-premium", "special-cat-premium", "bocao-premium-castrados"]);
+  assert.deepEqual(filtrar("acima-60"), ["royal-canin-indoor", "hills-science-diet-indoor"]);
+  assert.deepEqual(filtrar("todos", ["urinaria"]), ["formula-natural-vet-care-urinaria", "royal-canin-urinary", "purina-pro-plan-urinario"]);
+  assert.ok(filtrar("todos", [], true).includes("guabi-natural-castrados"));
+  for (const produto of catalogo) {
+    contexto.produtoPesquisa = produto;
+    assert.equal(runInContext("apiHelpCat.precoPorQuilo(produtoPesquisa)", contexto), produto.precoMedioKg);
+    assert.ok(produto.composicao.length > 100);
+    assert.ok(produto.nutrientes.length > 0);
+    assert.equal(produto.avaliacao, undefined);
+  }
+});

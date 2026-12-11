@@ -54,14 +54,6 @@ function preencherDetalhes(produto) {
   document.getElementById("nome-produto").textContent = produto.nome;
   document.getElementById("subtitulo-produto").textContent = produto.subtitulo;
   document.getElementById("descricao-produto").textContent = produto.descricao;
-  document.getElementById("nota-produto").textContent = produto.avaliacao.toFixed(1);
-  document.getElementById("avaliacoes-produto").textContent = `(${produto.quantidadeAvaliacoes})`;
-  document.getElementById("estrelas-produto").textContent = "★★★★★";
-  document.getElementById("estrelas-produto").setAttribute(
-    "aria-label",
-    `${produto.avaliacao} de 5 estrelas`,
-  );
-  document.getElementById("peso-produto").textContent = produto.peso;
   document.getElementById("preco-produto").textContent = `${moeda(apiHelpCat.precoPorQuilo(produto))}/kg`;
   document.getElementById("texto-composicao").textContent = produto.composicao;
 

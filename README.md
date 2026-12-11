@@ -77,6 +77,6 @@ faculdade trabalho/
 
 ## Observação
 
-Os produtos e preços continuam demonstrativos. Qualquer pessoa pode consultar o catálogo. Ao entrar, o Help Cat guarda os favoritos e o último questionário respondido na conta. No menu do perfil, **Minhas rações favoritas** abre a lista salva. **Meu Pet** reabre o questionário com as últimas respostas.
+O catálogo contém as 14 rações de `LISTA RAÇÕES.docx`, com preços médios por quilo, ingredientes e composição nutricional transcritos da pesquisa. Preços não são cotações em tempo real. A fase adulta recebe indicação de filtro demonstrativo quando não consta no nome da lista; condições urinárias e indicação para castrados seguem os nomes e títulos do documento. Não há avaliações de consumidores inventadas. Os filtros de preço usam o valor numérico, mesmo quando os símbolos `$` da pesquisa divergem das faixas solicitadas. O intervalo entre R$ 50 e R$ 60 aparece na opção de comparar todas. Ao iniciar, o servidor atualiza os produtos existentes e publica somente os IDs do catálogo atual, preservando os demais registros e favoritos antigos no banco. Qualquer pessoa pode consultar o catálogo. Ao entrar, o Help Cat guarda os favoritos e o último questionário respondido na conta. No menu do perfil, **Minhas rações favoritas** abre a lista salva. **Meu Pet** reabre o questionário com as últimas respostas.
 
 A disponibilidade e os preços em lojas, login social e recuperação de senha estão fora desta versão.

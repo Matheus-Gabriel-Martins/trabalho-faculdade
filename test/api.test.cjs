@@ -94,7 +94,8 @@ test("contas, catÃ¡logo, favoritos e perfil persistem e ficam separados por usuÃ
     assert.equal((await servidor.pedir("/servidor/esquema.sql")).status, 404);
 
     const racoes = await (await servidor.pedir("/api/racoes")).json();
-    assert.ok(racoes.length > 0);
+    assert.equal(racoes.length, 14);
+    assert.equal(racoes[0].precoMedioKg, 57);
     const idRacao = racoes[0].id;
     const detalhes = await servidor.pedir(`/api/racoes/${idRacao}`);
     assert.deepEqual(await detalhes.json(), racoes[0]);

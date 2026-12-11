@@ -5,6 +5,8 @@ const { createServer } = require("node:http");
 const { extname, join } = require("node:path");
 const { criarContas, erroHttp } = require("./servidor/contas.cjs");
 
+const idsCatalogo = new Set(require("./servidor/catalogo-inicial.cjs").map(({ id }) => id));
+
 const porta = Number(process.env.PORT ?? 4173);
 const enderecoEscuta = process.env.HOST || "127.0.0.1";
 const origemConfigurada = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL;
@@ -114,25 +116,25 @@ async function iniciar() {
       return responderJson(resposta, { usuario: await contas.usuarioDaSessao(requisicao) });
     }
     if (metodo === "GET" && caminho === "/api/racoes") {
-      return responderJson(resposta, (await selecionarRacoes.all()).map(({ dados }) => JSON.parse(dados)));
+      return responderJson(resposta, (await selecionarRacoes.all()).map(({ dados }) => JSON.parse(dados)).filter(({ id }) => idsCatalogo.has(id)));
     }
 
     const [, idRacao] = caminho.match(/^\/api\/racoes\/([\w-]+)$/) ?? [];
     if (metodo === "GET" && idRacao) {
       const racao = await selecionarRacao.get(idRacao);
-      if (!racao) throw erroHttp(404, "Ração não encontrada.");
+      if (!racao || !idsCatalogo.has(idRacao)) throw erroHttp(404, "Ração não encontrada.");
       return responderJson(resposta, JSON.parse(racao.dados));
     }
 
     if (metodo === "GET" && caminho === "/api/favoritos") {
       const usuario = await exigirUsuario(requisicao);
-      return responderJson(resposta, (await selecionarFavoritos.all(usuario.id)).map(({ racao_id }) => racao_id));
+      return responderJson(resposta, (await selecionarFavoritos.all(usuario.id)).map(({ racao_id }) => racao_id).filter((id) => idsCatalogo.has(id)));
     }
 
     const [, idFavorito] = caminho.match(/^\/api\/favoritos\/([\w-]+)$/) ?? [];
     if (metodo === "PUT" && idFavorito) {
       const usuario = await exigirUsuario(requisicao);
-      if (!await selecionarRacao.get(idFavorito)) throw erroHttp(404, "Ração não encontrada.");
+      if (!idsCatalogo.has(idFavorito) || !await selecionarRacao.get(idFavorito)) throw erroHttp(404, "Ração não encontrada.");
       const { favorito } = await lerJson(requisicao);
       if (typeof favorito !== "boolean") throw erroHttp(400, "Informe se a ração é favorita.");
       const operacao = favorito ? inserirFavorito : removerFavorito;

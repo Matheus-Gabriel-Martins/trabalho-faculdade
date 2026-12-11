@@ -25,7 +25,7 @@ const VALORES_PERMITIDOS = {
   condicao: new Set(["urinaria", "peso", "sensibilidade", "renal", "nenhuma"]),
   fase: new Set(["filhote", "adulto", "idoso"]),
   preco: new Set(["todos", "ate-15", "ate-30", "ate-40", "ate-50", "acima-60"]),
-  ordem: new Set(["relevancia", "menor-preco", "maior-avaliacao"]),
+  ordem: new Set(["relevancia", "menor-preco", "nome"]),
 };
 
 function moeda(valor) {
@@ -78,16 +78,11 @@ function criarCartaoProduto(produto) {
         >${estaFavorito ? "♥" : "♡"}</button>
       </div>
       <div class="cartao-produto__imagem">${criarEmbalagem(produto)}</div>
-      <h3>${escapar(produto.marca)} ${escapar(produto.nome)}</h3>
+      <h3>${escapar(produto.nome)}</h3>
       <p class="cartao-produto__subtitulo">${escapar(produto.subtitulo)}</p>
-      <div class="avaliacao-produto">
-        <span class="estrelas-produto" aria-label="${produto.avaliacao} de 5 estrelas">★★★★★</span>
-        <strong>${produto.avaliacao.toFixed(1)}</strong>
-        <span>(${escapar(produto.quantidadeAvaliacoes)})</span>
-      </div>
       <p class="cartao-produto__preco">
         ${moeda(apiHelpCat.precoPorQuilo(produto))}/kg
-        <small>Preço médio por quilo · valor demonstrativo</small>
+        <small>Preço médio por quilo · pesquisa</small>
       </p>
       <a class="cartao-produto__link" href="detalhes-racao.html?produto=${encodeURIComponent(produto.id)}">
         Ver mais detalhes <span aria-hidden="true">→</span>
@@ -134,8 +129,8 @@ function ordenarProdutos(produtos) {
     produtosOrdenados.sort((produtoA, produtoB) => apiHelpCat.precoPorQuilo(produtoA) - apiHelpCat.precoPorQuilo(produtoB));
   }
 
-  if (ordenacaoResultados.value === "maior-avaliacao") {
-    produtosOrdenados.sort((produtoA, produtoB) => produtoB.avaliacao - produtoA.avaliacao);
+  if (ordenacaoResultados.value === "nome") {
+    produtosOrdenados.sort((produtoA, produtoB) => produtoA.nome.localeCompare(produtoB.nome, "pt-BR"));
   }
 
   return produtosOrdenados;

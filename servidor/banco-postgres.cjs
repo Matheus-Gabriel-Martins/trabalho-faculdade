@@ -36,7 +36,7 @@ async function abrirBancoPostgres(connectionString) {
       // Evita duas inicializações simultâneas durante um deploy.
       await cliente.query("SELECT pg_advisory_xact_lock(4825167)");
       await cliente.query(readFileSync(join(__dirname, "postgres.sql"), "utf8"));
-      const inserir = prepararConsulta("INSERT INTO racoes (id, posicao, dados) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING");
+      const inserir = prepararConsulta("INSERT INTO racoes (id, posicao, dados) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET posicao = excluded.posicao, dados = excluded.dados");
       for (const [posicao, racao] of catalogoInicial.entries()) {
         await cliente.query(inserir, [racao.id, posicao, JSON.stringify(racao)]);
       }

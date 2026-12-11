@@ -29,7 +29,8 @@ async function consultarVersaoEstatica(caminho) {
 
 const apiHelpCat = {
   precoPorQuilo(produto) {
-    const peso = produto.peso.match(/^([\d.,]+)\s*(kg|g)$/i);
+    if (Number.isFinite(produto.precoMedioKg)) return produto.precoMedioKg;
+    const peso = (produto.peso ?? "").match(/^([\d.,]+)\s*(kg|g)$/i);
     if (!peso) return NaN;
     const quilos = Number(peso[1].replace(",", ".")) / (peso[2].toLowerCase() === "g" ? 1000 : 1);
     return quilos > 0 ? Math.round((produto.preco / quilos) * 100) / 100 : NaN;
